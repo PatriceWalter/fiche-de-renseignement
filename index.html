@@ -719,12 +719,35 @@
         
         function closeAdminModal() { document.getElementById('adminModal').classList.remove('visible'); }
         
-        function checkAdminPassword() {
-            if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
-                document.getElementById('adminPasswordSection').style.display = 'none';
+        function openExistingEditor() {
+            document.getElementById('adminPasswordSection').style.display = 'none';
                 document.getElementById('adminContentSection').style.display = 'block';
                 document.getElementById('adminFooter').style.display = 'flex';
                 loadAdminContent();
+        }
+        window.addEventListener('DOMContentLoaded', async function() {
+            if (location.hash!=='#depuis-administration')return;
+            const parentTab=window.opener;
+            let accepted=false;
+            try {
+                accepted=!!parentTab && parentTab.location.origin===location.origin &&
+                    ['/appli-contr-leurs/','/appli-contr-leurs/index.html'].includes(parentTab.location.pathname) &&
+                    parentTab.consumeEditorAccess(window)===true;
+            } catch {}
+            history.replaceState(history.state,'',location.pathname+location.search);
+            window.opener=null;
+            if (!accepted){openAdminLogin();return;}
+            try {
+                const snapshot=await db.ref('reglements_formulaire').once('value');
+                reglementsData=snapshot.val();
+            } catch {showAlert('Impossible de charger les règlements. Rouvrez la fiche.');return;}
+            document.getElementById('adminModal').classList.add('visible');
+            openExistingEditor();
+        });
+
+        function checkAdminPassword() {
+            if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+                openExistingEditor();
             } else { document.getElementById('adminPasswordError').style.display = 'block'; }
         }
         
