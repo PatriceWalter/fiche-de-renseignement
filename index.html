@@ -702,6 +702,12 @@
             document.getElementById('submitBtn').disabled = !(checkedReglements.length > 0 && allCheckedAreRead);
         }
         
+        function ouvrirReglementsDepuisAdministration() {
+            if (location.hash === '#reglements') openAdminLogin();
+        }
+        window.addEventListener('DOMContentLoaded', ouvrirReglementsDepuisAdministration);
+        window.addEventListener('hashchange', ouvrirReglementsDepuisAdministration);
+
         function openAdminLogin() {
             document.getElementById('adminPasswordSection').style.display = 'block';
             document.getElementById('adminContentSection').style.display = 'none';
